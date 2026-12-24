@@ -38,6 +38,9 @@ def git(repo: Path, *args: str) -> str:
 def init_repository(repo: Path) -> Path:
     repo.mkdir()
     git(repo, "init", "--initial-branch=main")
+    # macOS Git defaults to NFC-precomposing path arguments; tests must be
+    # able to commit NFD spellings.
+    git(repo, "config", "core.precomposeunicode", "false")
     git(repo, "config", "user.name", "Scaf Tests")
     git(repo, "config", "user.email", "scaf-tests@example.invalid")
     return repo
