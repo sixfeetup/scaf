@@ -4,15 +4,24 @@ on: [push]
 
 jobs:
   quality:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # macOS runs the suite on a real case-insensitive APFS volume.
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
 
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: '3.12'
-      - name: Install ShellCheck
+      - name: Install ShellCheck (Linux)
+        if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install --yes shellcheck
+      - name: Install ShellCheck (macOS)
+        if: runner.os == 'macOS'
+        run: command -v shellcheck || brew install shellcheck
       - uses: extractions/setup-just@v3
       - name: Check application
         run: just check
